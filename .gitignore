@@ -1,0 +1,16 @@
+# Schlüssel und lokale Einstellungen – nie committen
+.env
+.env.*
+*.key
+secrets*
+
+# System / Werkzeuge
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.claude/
+
+# Nur lokal (Entscheidung 2026-12-02)
+CLAUDE.md

@@ -1,0 +1,114 @@
+{
+  "_hinweis": "Entwurf 0.1.0. titel_muster: alle Wörter müssen im Titel vorkommen, Wörter mit - dürfen nicht vorkommen. richtpreis = eigener geschätzter VK in EUR für ein funktionierendes, gebrauchtes Gerät in der Basisvariante (Aufpreis 0). varianten = Aufpreise in EUR je Speicher/RAM/Größe. reparatur_eur = typische Reparaturkosten bei Bastlerware. Startwerte von Claude aus allgemeiner Marktkenntnis, NICHT aus eBay-Daten (Lizenz) – bitte mit eigenen Verkäufen nachjustieren.",
+  "version": "0.1.0",
+  "stand": "2026-12-02",
+
+  "suche": {
+    "marktplatz": "EBAY_DE",
+    "nur_auktionen": true,
+    "max_restzeit_std": 48,
+    "versand": true,
+    "abholung": { "ort": "Pulsnitz", "plz": "01896", "radius_km": 100 },
+    "_modus": "Suche über eBay-Kategorien (nicht über Suchbegriffe). Jede Auktion wird per titel_muster einem Gerät zugeordnet. Kein Treffer -> 'kein Richtpreis' (grau, kein Max-Gebot)."
+  },
+
+  "kategorien": [
+    { "id": "iphone",        "name": "Handys & Smartphones", "ebay_kategorie_id": null, "marke": "Apple" },
+    { "id": "ipad",          "name": "Tablets",               "ebay_kategorie_id": null, "marke": "Apple" },
+    { "id": "macbook",       "name": "Notebooks",             "ebay_kategorie_id": null, "marke": "Apple" },
+    { "id": "mac-desktop",   "name": "Desktop-PCs / Mac",     "ebay_kategorie_id": null, "marke": "Apple" },
+    { "id": "smartwatch",    "name": "Smartwatches",          "ebay_kategorie_id": null, "marke": "Apple" },
+    { "id": "kopfhoerer",    "name": "Kopfhörer",             "ebay_kategorie_id": null, "marke": null },
+    { "id": "lautsprecher",  "name": "Lautsprecher / HomePod","ebay_kategorie_id": null, "marke": null },
+    { "id": "verstaerker",   "name": "HiFi-Verstärker & Receiver", "ebay_kategorie_id": null, "marke": null },
+    { "id": "plattenspieler","name": "Plattenspieler",        "ebay_kategorie_id": null, "marke": null }
+  ],
+  "_kategorien_hinweis": "ebay_kategorie_id wird in Schritt 2/3 über die eBay-Taxonomy-API ermittelt und eingetragen.",
+
+  "kalkulation": {
+    "modus_standard": "privat",
+    "_modi": "privat | kleinunternehmer | regel_25a",
+    "gebuehr_privat_prozent": 7,
+    "gebuehr_gewerblich_prozent": 5,
+    "gebuehr_fix_eur": 0.35,
+    "verpackung_eur": 3,
+    "risiko_prozent": 5,
+    "mindestgewinn_eur": 40
+  },
+
+  "varianten_erkennung": {
+    "_hinweis": "Speicher/RAM/Größe aus Titel und Artikelmerkmalen lesen. Nicht erkennbar -> Basisvariante (vorsichtig) und in der App als 'Variante unklar' markieren.",
+    "quellen": ["titel", "artikelmerkmale"],
+    "unbekannt": "basis"
+  },
+
+  "bastlerware": {
+    "erlaubt": true,
+    "_hinweis": "Erkannt über Schlüsselwörter. Dann gilt höheres Risiko und die Reparaturkosten des Geräts werden abgezogen. Bei unklarem Schaden wird reparatur_unklar_prozent vom Richtpreis abgezogen.",
+    "schluesselwoerter": ["defekt", "bastler", "ohne funktion", "für teile", "displaybruch", "display defekt", "akku defekt", "wasserschaden", "startet nicht"],
+    "unklar_woerter": ["ohne funktion", "für teile", "wasserschaden", "startet nicht"],
+    "risiko_prozent": 20,
+    "reparatur_unklar_prozent": 50
+  },
+
+  "ausschluss_woerter": [
+    "icloud gesperrt", "icloud lock", "aktivierungssperre", "attrappe", "dummy",
+    "nur hülle", "nur karton", "ovp leer", "nur ladekabel"
+  ],
+
+  "geraete": [
+    { "id": "iphone-13", "kategorie": "apple", "name": "iPhone 13", "titel_muster": "iPhone 13 -mini -pro",
+      "richtpreis": 300, "reparatur_eur": 120, "sicherheit": "niedrig",
+      "varianten": { "speicher_gb": { "128": 0, "256": 50, "512": 110 } } },
+
+    { "id": "iphone-14-pro", "kategorie": "apple", "name": "iPhone 14 Pro", "titel_muster": "iPhone 14 Pro -max",
+      "richtpreis": 550, "reparatur_eur": 250, "sicherheit": "niedrig",
+      "varianten": { "speicher_gb": { "128": 0, "256": 60, "512": 130, "1024": 200 } } },
+
+    { "id": "iphone-15", "kategorie": "apple", "name": "iPhone 15", "titel_muster": "iPhone 15 -pro -plus",
+      "richtpreis": 500, "reparatur_eur": 200, "sicherheit": "niedrig",
+      "varianten": { "speicher_gb": { "128": 0, "256": 60, "512": 130 } } },
+
+    { "id": "ipad-air-m1", "kategorie": "apple", "name": "iPad Air 5 (M1)", "titel_muster": "iPad Air 5 M1",
+      "richtpreis": 350, "reparatur_eur": 150, "sicherheit": "niedrig",
+      "varianten": { "speicher_gb": { "64": 0, "256": 80 }, "mobilfunk": { "nein": 0, "ja": 50 } } },
+
+    { "id": "macbook-air-m1", "kategorie": "apple", "name": "MacBook Air M1", "titel_muster": "MacBook Air M1",
+      "richtpreis": 450, "reparatur_eur": 250, "sicherheit": "niedrig",
+      "varianten": { "ram_gb": { "8": 0, "16": 120 }, "speicher_gb": { "256": 0, "512": 70, "1024": 150, "2048": 250 } } },
+
+    { "id": "macbook-air-m2", "kategorie": "apple", "name": "MacBook Air M2", "titel_muster": "MacBook Air M2",
+      "richtpreis": 650, "reparatur_eur": 300, "sicherheit": "niedrig",
+      "varianten": { "ram_gb": { "8": 0, "16": 130, "24": 200 }, "speicher_gb": { "256": 0, "512": 80, "1024": 170, "2048": 280 } } },
+
+    { "id": "mac-mini-m2", "kategorie": "apple", "name": "Mac mini M2", "titel_muster": "Mac mini M2",
+      "richtpreis": 380, "reparatur_eur": 150, "sicherheit": "niedrig",
+      "varianten": { "ram_gb": { "8": 0, "16": 120, "24": 180 }, "speicher_gb": { "256": 0, "512": 60, "1024": 140, "2048": 250 } } },
+
+    { "id": "apple-watch-s8", "kategorie": "apple", "name": "Apple Watch Series 8", "titel_muster": "Apple Watch Series 8",
+      "richtpreis": 180, "reparatur_eur": 90, "sicherheit": "niedrig",
+      "varianten": { "groesse_mm": { "41": 0, "45": 20 }, "mobilfunk": { "nein": 0, "ja": 30 } } },
+
+    { "id": "airpods-pro-2", "kategorie": "apple", "name": "AirPods Pro 2", "titel_muster": "AirPods Pro 2",
+      "richtpreis": 110, "reparatur_eur": 60, "sicherheit": "niedrig" },
+
+    { "id": "airpods-max", "kategorie": "apple", "name": "AirPods Max", "titel_muster": "AirPods Max",
+      "richtpreis": 300, "reparatur_eur": 80, "sicherheit": "niedrig" },
+
+    { "id": "sonos-five", "kategorie": "audio", "name": "Sonos Five", "titel_muster": "Sonos Five",
+      "richtpreis": 350, "reparatur_eur": 80, "sicherheit": "niedrig" },
+
+    { "id": "sony-wh1000xm5", "kategorie": "audio", "name": "Sony WH-1000XM5", "titel_muster": "Sony WH-1000XM5",
+      "richtpreis": 170, "reparatur_eur": 40, "sicherheit": "niedrig" },
+
+    { "id": "bose-qc-ultra", "kategorie": "audio", "name": "Bose QC Ultra Headphones", "titel_muster": "Bose QuietComfort Ultra Headphones",
+      "richtpreis": 200, "reparatur_eur": 40, "sicherheit": "niedrig" },
+
+    { "id": "technics-sl1200", "kategorie": "audio", "name": "Technics SL-1210 MK2", "titel_muster": "Technics SL-1210 MK2",
+      "richtpreis": 650, "reparatur_eur": 120, "sicherheit": "niedrig" },
+
+    { "id": "marantz-receiver", "kategorie": "audio", "name": "Marantz Stereo-Receiver", "titel_muster": "Marantz Receiver",
+      "richtpreis": 200, "reparatur_eur": 80, "sicherheit": "sehr_niedrig",
+      "_hinweis": "Zu breit – Preise je Modell sehr unterschiedlich. Besser konkrete Modelle eintragen." }
+  ]
+}
