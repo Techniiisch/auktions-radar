@@ -11,6 +11,13 @@ Status: **0.x – ungetestet**
 - `regeln.json` – Kategorien, Geräte, Richtpreise, Kalkulation
 - `.github/workflows/` – Zeitplan
 
+## Scanner lokal ausprobieren
+```bash
+python3 scanner/scan.py --mock                   # Testdaten, kein eBay-Abruf
+python3 -m unittest discover -s scanner          # Tests
+```
+Ergebnis: `daten/auktionen.json` (wird nicht committet).
+
 ## Schlüssel
 eBay-Schlüssel liegen nur als GitHub Secrets vor (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), nie im Code.
 

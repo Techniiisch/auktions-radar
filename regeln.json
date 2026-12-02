@@ -8,7 +8,9 @@
     "nur_auktionen": true,
     "max_restzeit_std": 48,
     "versand": true,
-    "abholung": { "ort": "Pulsnitz", "plz": "01896", "radius_km": 100 },
+    "abholung": { "ort": "Pulsnitz", "plz": "01896", "radius_km": 100, "eigene_suche": true },
+    "max_seiten_je_suche": 5,
+    "abrufe_tageslimit": 5000,
     "_modus": "Suche über eBay-Kategorien (nicht über Suchbegriffe). Jede Auktion wird per titel_muster einem Gerät zugeordnet. Kein Treffer -> 'kein Richtpreis' (grau, kein Max-Gebot)."
   },
 
@@ -33,12 +35,20 @@
     "gebuehr_fix_eur": 0.35,
     "verpackung_eur": 3,
     "risiko_prozent": 5,
-    "mindestgewinn_eur": 40
+    "mindestgewinn_eur": 40,
+    "versand_unbekannt_eur": 7,
+    "ust_25a_prozent": 19
+  },
+
+  "ampel": {
+    "_hinweis": "grün: Gebot ≤ gruen_bis_prozent des Max-Gebots | gelb: bis Max-Gebot | rot: darüber | grau: kein Richtpreis",
+    "gruen_bis_prozent": 85
   },
 
   "varianten_erkennung": {
     "_hinweis": "Speicher/RAM/Größe aus Titel und Artikelmerkmalen lesen. Nicht erkennbar -> Basisvariante (vorsichtig) und in der App als 'Variante unklar' markieren.",
-    "quellen": ["titel", "artikelmerkmale"],
+    "quellen": ["titel"],
+    "_quellen_hinweis": "Artikelmerkmale bräuchten je Auktion einen Extra-Abruf (getItem). Vorerst nur Titel.",
     "unbekannt": "basis"
   },
 
@@ -69,7 +79,7 @@
       "richtpreis": 500, "reparatur_eur": 200, "sicherheit": "niedrig",
       "varianten": { "speicher_gb": { "128": 0, "256": 60, "512": 130 } } },
 
-    { "id": "ipad-air-m1", "kategorie": "apple", "name": "iPad Air 5 (M1)", "titel_muster": "iPad Air 5 M1",
+    { "id": "ipad-air-m1", "kategorie": "apple", "name": "iPad Air 5 (M1)", "titel_muster": "iPad Air M1",
       "richtpreis": 350, "reparatur_eur": 150, "sicherheit": "niedrig",
       "varianten": { "speicher_gb": { "64": 0, "256": 80 }, "mobilfunk": { "nein": 0, "ja": 50 } } },
 

@@ -14,3 +14,7 @@ node_modules/
 
 # Nur lokal (Entscheidung 2026-12-02)
 CLAUDE.md
+
+# Scan-Ergebnisse nie committen (eBay-Lizenz: keine dauerhafte Speicherung; Veröffentlichung später über Pages-Artefakt)
+daten/*.json
+daten/*.tmp

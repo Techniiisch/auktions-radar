@@ -1,0 +1,60 @@
+{
+  "_hinweis": "Nachgebaute Browse-API-Antworten (item_summary). Keine echten eBay-Daten. itemEndDate relativ zu jetzt.",
+  "iphone": {
+    "versand": [
+      { "itemId": "v1|1001|0", "title": "Apple iPhone 14 Pro 256GB Space Schwarz sehr guter Zustand",
+        "currentBidPrice": { "value": "380.00", "currency": "EUR" }, "bidCount": 12,
+        "itemEndDate": "+1.5h", "shippingOptions": [ { "shippingCost": { "value": "6.99", "currency": "EUR" } } ],
+        "itemWebUrl": "https://www.ebay.de/itm/1001", "condition": "Gebraucht",
+        "itemLocation": { "postalCode": "10***", "country": "DE" } },
+      { "itemId": "v1|1002|0", "title": "iPhone 13 128 GB Displaybruch defekt Bastler",
+        "currentBidPrice": { "value": "60.00", "currency": "EUR" }, "bidCount": 4,
+        "itemEndDate": "+20h", "shippingOptions": [ { "shippingCost": { "value": "5.49", "currency": "EUR" } } ],
+        "itemWebUrl": "https://www.ebay.de/itm/1002", "condition": "Als Ersatzteil / defekt" },
+      { "itemId": "v1|1003|0", "title": "iPhone 15 iCloud gesperrt",
+        "currentBidPrice": { "value": "50.00", "currency": "EUR" }, "bidCount": 2,
+        "itemEndDate": "+10h", "shippingOptions": [ { "shippingCost": { "value": "4.99", "currency": "EUR" } } ] },
+      { "itemId": "v1|1004|0", "title": "iPhone 13 mini 128GB blau",
+        "currentBidPrice": { "value": "150.00", "currency": "EUR" }, "bidCount": 7,
+        "itemEndDate": "+30h", "shippingOptions": [ { "shippingCost": { "value": "4.99", "currency": "EUR" } } ] },
+      { "itemId": "v1|1005|0", "title": "iPhone 15 startet nicht",
+        "currentBidPrice": { "value": "90.00", "currency": "EUR" }, "bidCount": 3,
+        "itemEndDate": "+40h", "shippingOptions": [] }
+    ]
+  },
+  "macbook": {
+    "versand": [
+      { "itemId": "v1|2001|0", "title": "MacBook Air M2 16GB RAM 512GB SSD Mitternacht",
+        "currentBidPrice": { "value": "500.00", "currency": "EUR" }, "bidCount": 18,
+        "itemEndDate": "+5h", "shippingOptions": [ { "shippingCost": { "value": "9.90", "currency": "EUR" } } ] },
+      { "itemId": "v1|2002|0", "title": "Apple MacBook Air M1 2020 silber",
+        "currentBidPrice": { "value": "200.00", "currency": "EUR" }, "bidCount": 6,
+        "itemEndDate": "+12h", "shippingOptions": [ { "shippingCost": { "value": "0.00", "currency": "EUR" } } ] }
+    ]
+  },
+  "lautsprecher": {
+    "versand": [
+      { "itemId": "v1|3001|0", "title": "Apple HomePod mini weiß",
+        "currentBidPrice": { "value": "40.00", "currency": "EUR" }, "bidCount": 5,
+        "itemEndDate": "+8h", "shippingOptions": [ { "shippingCost": { "value": "5.99", "currency": "EUR" } } ] }
+    ],
+    "abholung": [
+      { "itemId": "v1|3002|0", "title": "Sonos Five schwarz nur Abholung Dresden",
+        "currentBidPrice": { "value": "150.00", "currency": "EUR" }, "bidCount": 3,
+        "itemEndDate": "+1h",
+        "itemLocation": { "postalCode": "01***", "city": "Dresden", "country": "DE" } }
+    ]
+  },
+  "plattenspieler": {
+    "versand": [
+      { "itemId": "v1|4001|0", "title": "Technics SL-1210 MK2 Plattenspieler",
+        "currentBidPrice": { "value": "300.00", "currency": "EUR" }, "bidCount": 9,
+        "itemEndDate": "+3h", "shippingOptions": [ { "shippingCost": { "value": "14.90", "currency": "EUR" } } ] }
+    ],
+    "abholung": [
+      { "itemId": "v1|4001|0", "title": "Technics SL-1210 MK2 Plattenspieler",
+        "currentBidPrice": { "value": "300.00", "currency": "EUR" }, "bidCount": 9,
+        "itemEndDate": "+3h", "shippingOptions": [ { "shippingCost": { "value": "14.90", "currency": "EUR" } } ] }
+    ]
+  }
+}
