@@ -1,0 +1,45 @@
+name: Testlauf (manuell)
+
+# Nur per Knopfdruck: Actions -> "Testlauf (manuell)" -> Run workflow.
+# Protokoll enthält nur Zahlen (öffentliches Repo). Ergebnisdatei als Artefakt, 1 Tag.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testlauf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s scanner
+
+      - name: Schlüssel prüfen und Kategorie-IDs ermitteln
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python scanner/kategorien.py
+
+      - name: Echter Scan (mit vorgeschlagenen Kategorie-IDs)
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python scanner/scan.py --regeln daten/regeln_test.json
+
+      - name: Ergebnis hochladen (1 Tag)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testlauf-ergebnis
+          path: daten/*.json
+          retention-days: 1
+          if-no-files-found: warn

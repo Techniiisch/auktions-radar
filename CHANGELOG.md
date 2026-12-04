@@ -2,6 +2,13 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.3.0] – 2026-12-04
+### Neu
+- `scanner/kategorien.py`: prüft die Schlüssel und schlägt eBay-Kategorie-IDs vor (Taxonomy API)
+- Workflow „Testlauf (manuell)“: Tests, Kategorien, ein echter Scan; Protokoll nur mit Zahlen, Ergebnis als Artefakt (1 Tag)
+### Geändert
+- Scanner: Fehler einer Suche brechen den Scan nicht mehr ab; Statistik je Kategorie und Hochrechnung der Abrufe/Tag
+
 ## [0.2.0] – 2026-12-02
 ### Neu
 - Scanner (`scanner/scan.py`, Python, ohne Zusatzpakete): Kategorien-Suche über die Browse API (Versand DE + eigene Abholsuche ≤ 100 km), nur Auktionen < 48 h

@@ -60,17 +60,20 @@ class EbayApi:
                 raise ApiFehler(f"Netzwerkfehler: {e.reason}") from None
         raise ApiFehler("Unbekannter Fehler")
 
-    def suche(self, params):
-        """item_summary/search. params: dict mit category_ids, filter, sort, limit, offset ..."""
+    def get(self, pfad, params):
         token = self._hole_token()
-        url = API + "/buy/browse/v1/item_summary/search?" + urllib.parse.urlencode(params)
+        url = API + pfad + "?" + urllib.parse.urlencode(params)
         anfrage = urllib.request.Request(url, headers={
             "Authorization": "Bearer " + token,
             "X-EBAY-C-MARKETPLACE-ID": self.marktplatz,
             "Accept-Language": "de-DE",
         })
-        self.abrufe += 1
         return self._senden(anfrage)
+
+    def suche(self, params):
+        """item_summary/search. params: dict mit category_ids, filter, sort, limit, offset ..."""
+        self.abrufe += 1
+        return self.get("/buy/browse/v1/item_summary/search", params)
 
 
 class MockApi:

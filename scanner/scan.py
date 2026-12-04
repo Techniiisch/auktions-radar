@@ -82,7 +82,7 @@ def normalisiere(roh):
     }
 
 
-def sammle(api, regeln, jetzt, protokoll):
+def sammle(api, regeln, jetzt, protokoll, kat_statistik=None):
     """Alle Kategorien abfragen. Ergebnis: {id: auktion} mit Versand-/Abholungs-Flags."""
     suche = regeln["suche"]
     bis = jetzt + timedelta(hours=suche.get("max_restzeit_std", 48))
@@ -93,16 +93,29 @@ def sammle(api, regeln, jetzt, protokoll):
     if suche.get("abholung", {}).get("eigene_suche", True):
         arten.append(True)
 
+    if kat_statistik is None:
+        kat_statistik = {}
     gefunden = {}
     for kat in regeln["kategorien"]:
         if not kat.get("ebay_kategorie_id") and not isinstance(api, MockApi):
             protokoll.append(f"Kategorie {kat['id']}: keine ebay_kategorie_id – übersprungen")
             continue
         for abholung in arten:
+            art = "abholung" if abholung else "versand"
+            st = kat_statistik.setdefault(kat["id"], {})
+            st[art] = {"abrufe": 0, "treffer": 0, "total": 0, "fehler": None}
             offset, seite = 0, 0
             while seite < max_seiten:
-                antwort = api.suche(such_params(kat, regeln, bis, abholung, offset))
+                try:
+                    antwort = api.suche(such_params(kat, regeln, bis, abholung, offset))
+                except ApiFehler as e:
+                    st[art]["fehler"] = str(e)[:300]
+                    protokoll.append(f"Kategorie {kat['id']} ({art}): {str(e)[:300]}")
+                    break
                 items = antwort.get("itemSummaries") or []
+                st[art]["abrufe"] += 1
+                st[art]["treffer"] += len(items)
+                st[art]["total"] = int(antwort.get("total", 0))
                 for roh in items:
                     a = normalisiere(roh)
                     eintrag = gefunden.setdefault(a["id"], dict(a, kategorie=kat["id"],
@@ -128,8 +141,8 @@ def sammle(api, regeln, jetzt, protokoll):
 
 
 def fuehre_scan(api, regeln, alt, jetzt):
-    protokoll = []
-    neu = sammle(api, regeln, jetzt, protokoll)
+    protokoll, kat_statistik = [], {}
+    neu = sammle(api, regeln, jetzt, protokoll, kat_statistik)
     alt_map = {a["id"]: a for a in (alt or {}).get("auktionen", [])}
     jetzt_iso = iso(jetzt)
     ergebnis, statistik = {}, {"neu": 0, "aktualisiert": 0, "beendet_geloescht": 0,
@@ -172,6 +185,7 @@ def fuehre_scan(api, regeln, alt, jetzt):
         "modus": regeln["kalkulation"]["modus_standard"],
         "abrufe_scan": api.abrufe,
         "statistik": statistik,
+        "kategorien": kat_statistik,
         "protokoll": protokoll,
         "auktionen": auktionen,
     }
@@ -223,6 +237,15 @@ def main(argv=None):
     print(f"Scan {daten['stand']} | Abrufe: {daten['abrufe_scan']} | Auktionen: {len(daten['auktionen'])} "
           f"| neu {s['neu']}, aktualisiert {s['aktualisiert']}, beendet gelöscht {s['beendet_geloescht']}, "
           f"ausgeschlossen {s['ausgeschlossen']} | Ampel {farben}")
+    print(f"Hochrechnung bei 35 Scans/Tag: ca. {daten['abrufe_scan'] * 35} Abrufe "
+          f"(Limit {regeln['suche'].get('abrufe_tageslimit', 5000)})")
+    # Nur Zahlen ins Protokoll – Actions-Logs sind bei öffentlichen Repos lesbar.
+    for kat_id, arten in daten["kategorien"].items():
+        teile = []
+        for art, st in arten.items():
+            t = f"{art}: {st['treffer']}/{st['total']} ({st['abrufe']} Abrufe)"
+            teile.append(t + (" FEHLER" if st["fehler"] else ""))
+        print(f"  {kat_id:15} " + " | ".join(teile))
     for zeile in daten["protokoll"]:
         print("Hinweis:", zeile)
     return 0
