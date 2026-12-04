@@ -19,6 +19,7 @@ class EbayApi:
     """Client-Credentials-Zugang (kein eBay-Login nötig). Zählt Browse-Abrufe."""
 
     def __init__(self, client_id, client_secret, marktplatz="EBAY_DE", timeout=30):
+        client_id, client_secret = (client_id or "").strip(), (client_secret or "").strip()
         if not client_id or not client_secret:
             raise ApiFehler("EBAY_CLIENT_ID / EBAY_CLIENT_SECRET fehlen (GitHub Secrets).")
         self._id, self._secret = client_id, client_secret

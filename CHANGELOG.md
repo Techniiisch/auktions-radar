@@ -2,6 +2,11 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.3.1] – 2026-12-04
+### Behoben
+- Schlüssel werden von Leerzeichen/Zeilenumbrüchen befreit
+- Schlüssel-Diagnose im Testlauf (nur Format, keine Werte)
+
 ## [0.3.0] – 2026-12-04
 ### Neu
 - `scanner/kategorien.py`: prüft die Schlüssel und schlägt eBay-Kategorie-IDs vor (Taxonomy API)

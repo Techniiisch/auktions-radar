@@ -44,6 +44,25 @@ def vorschlaege(api, baum, suchwort):
     return liste
 
 
+def diagnose(cid, secret):
+    """Prüft nur das Format der Schlüssel – gibt nie die Werte aus."""
+    cid_roh, sec_roh = cid or "", secret or ""
+    cid, secret = cid_roh.strip(), sec_roh.strip()
+    print("Schlüssel-Diagnose (ohne Werte):")
+    print(f"  EBAY_CLIENT_ID gesetzt: {bool(cid)}, Länge {len(cid)}, "
+          f"Leerzeichen/Umbruch am Rand: {cid != cid_roh}")
+    print(f"  EBAY_CLIENT_SECRET gesetzt: {bool(secret)}, Länge {len(secret)}, "
+          f"Leerzeichen/Umbruch am Rand: {secret != sec_roh}")
+    print(f"  ID enthält '-PRD-': {'-PRD-' in cid}, '-SBX-': {'-SBX-' in cid}")
+    print(f"  Secret beginnt mit 'PRD-': {secret.startswith('PRD-')}, mit 'SBX-': {secret.startswith('SBX-')}")
+    if secret and "-PRD-" in secret and secret.startswith("PRD-") is False:
+        print("  Hinweis: Secret sieht aus wie eine App ID – Felder vertauscht?")
+    if cid.startswith("PRD-") or cid.startswith("SBX-"):
+        print("  Hinweis: ID sieht aus wie eine Cert ID – Felder vertauscht?")
+    if "-SBX-" in cid or secret.startswith("SBX-"):
+        print("  Hinweis: Sandbox-Schlüssel. Wir brauchen das Production-Keyset.")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--regeln", default=os.path.join(WURZEL, "regeln.json"))
@@ -52,6 +71,7 @@ def main(argv=None):
     args = p.parse_args(argv)
 
     regeln = lade_json(args.regeln)
+    diagnose(os.environ.get("EBAY_CLIENT_ID"), os.environ.get("EBAY_CLIENT_SECRET"))
     try:
         api = EbayApi(os.environ.get("EBAY_CLIENT_ID"), os.environ.get("EBAY_CLIENT_SECRET"),
                       regeln["suche"].get("marktplatz", "EBAY_DE"))
