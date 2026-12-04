@@ -91,12 +91,13 @@ function el(tag, attrs = {}, ...kinder) {
 // eBay liefert Bilder in vielen Größen (s-l140 … s-l1600). Für 72-px-Vorschaubilder reicht s-l140.
 const kleinesBild = (u) => u ? u.replace(/\/s-l\d+(\.\w+)(\?.*)?$/, "/s-l140$1") : u;
 const sichereUrl = (u) => (typeof u === "string" && /^https:\/\/([a-z0-9-]+\.)*(ebay\.de|ebay\.com|ebayimg\.com)\//i.test(u)) ? u : null;
-// Link zur Auktion: Original-URL von eBay, sonst aus der Artikelnummer gebaut ("v1|123456|0" -> /itm/123456).
+// Link zur Auktion: kurze Form aus der Artikelnummer ("v1|123456|0" -> /itm/123456).
+// Die Original-URL mit "?hash=…" öffnet die eBay-App am iPhone teils nicht. Sie dient nur als Notlösung.
 function ebayLink(a) {
-  const u = sichereUrl(a.url);
-  if (u) return u;
   const nr = String(a.id || "").split("|")[1] || String(a.id || "");
-  return /^\d+$/.test(nr) ? `https://www.ebay.de/itm/${nr}` : null;
+  if (/^\d+$/.test(nr)) return `https://www.ebay.de/itm/${nr}`;
+  const u = sichereUrl(a.url);
+  return u ? u.split("?")[0] : null;
 }
 
 // ---------- Aufbereitung ----------

@@ -78,7 +78,8 @@ def normalisiere(roh):
     return {
         "id": roh["itemId"],
         "titel": roh.get("title", ""),
-        "url": roh.get("itemWebUrl") or item_link(roh["itemId"]),
+        # kurze Form: die itemWebUrl mit "?hash=…" öffnet die eBay-App am iPhone teils nicht
+        "url": item_link(roh["itemId"]) or (roh.get("itemWebUrl") or "").split("?")[0] or None,
         "bild": (roh.get("image") or {}).get("imageUrl"),
         "gebot": float(preis.get("value", 0) or 0),
         "gebote": int(roh.get("bidCount", 0) or 0),

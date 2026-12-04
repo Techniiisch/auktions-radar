@@ -2,6 +2,10 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.7.1] – 2026-12-04
+### Behoben
+- „Zur Auktion“ öffnete auf dem iPhone eine Fehlerseite. Links haben jetzt die kurze Form `ebay.de/itm/Nummer`, ohne den Zusatz `?hash=…` (App und Push)
+
 ## [0.7.0] – 2026-12-04
 ### Zeitplan + Push (Schritt 5)
 - Scan läuft automatisch alle 30 min von 6–23 Uhr (Berlin), ca. 36 Scans ≈ 1.260 Abrufe/Tag

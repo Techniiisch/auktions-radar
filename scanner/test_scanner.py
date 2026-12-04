@@ -288,5 +288,13 @@ class Push(unittest.TestCase):
         self.assertTrue(a2.get("gemeldet"))
 
 
+class Link(unittest.TestCase):
+    def test_kurzer_link_ohne_hash(self):
+        from scan import normalisiere
+        a = normalisiere({"itemId": "v1|860201157394|0",
+                          "itemWebUrl": "https://www.ebay.de/itm/860201157394?hash=itemc847:g:aJU"})
+        self.assertEqual(a["url"], "https://www.ebay.de/itm/860201157394")
+
+
 if __name__ == "__main__":
     unittest.main()
