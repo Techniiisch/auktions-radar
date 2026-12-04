@@ -45,6 +45,14 @@
     "gruen_bis_prozent": 85
   },
 
+  "push": {
+    "_hinweis": "ntfy-Meldung für grüne Auktionen kurz vor Ende, jede nur einmal. Topic nur als GitHub Secret NTFY_TOPIC. Bewertet wird mit den Standardwerten dieser Datei, nicht mit den App-Einstellungen am iPhone.",
+    "aktiv": true,
+    "server": "https://ntfy.sh",
+    "vor_ende_std": 2,
+    "max_je_scan": 10
+  },
+
   "varianten_erkennung": {
     "_hinweis": "Speicher/RAM/Größe aus Titel und Artikelmerkmalen lesen. Nicht erkennbar -> Basisvariante (vorsichtig) und in der App als 'Variante unklar' markieren.",
     "quellen": ["titel"],

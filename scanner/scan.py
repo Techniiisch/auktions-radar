@@ -19,6 +19,7 @@ sys.path.insert(0, HIER)
 
 from auswertung import bewerte  # noqa: E402
 from ebay_api import ApiFehler, EbayApi, MockApi  # noqa: E402
+from push import melde  # noqa: E402
 
 WURZEL = os.path.dirname(HIER)
 MAX_ALTER_STD = 6        # Lizenz: angezeigte Angebotsdaten max. 6 h alt
@@ -171,6 +172,8 @@ def fuehre_scan(api, regeln, alt, jetzt):
         bewertet["erstmals_gesehen"] = vorher.get("erstmals_gesehen", jetzt_iso) if vorher else jetzt_iso
         bewertet["aktualisiert"] = jetzt_iso
         bewertet["im_letzten_scan"] = True
+        if vorher and vorher.get("gemeldet"):
+            bewertet["gemeldet"] = True  # Push nur einmal je Auktion
         statistik["aktualisiert" if vorher else "neu"] += 1
         ergebnis[aid] = bewertet
 
@@ -252,6 +255,12 @@ def main(argv=None):
     except ApiFehler as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 1
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if topic and not args.mock:
+        gesendet, fehler, uebrig = melde(daten, regeln, topic, jetzt)
+        print(f"Push: {gesendet} gesendet, {fehler} Fehler, {uebrig} zurückgestellt")
+    else:
+        print("Push: aus (kein NTFY_TOPIC oder Mock)")
     schreibe_json(args.ausgabe, daten)
 
     s = daten["statistik"]
@@ -261,7 +270,7 @@ def main(argv=None):
     print(f"Scan {daten['stand']} | Abrufe: {daten['abrufe_scan']} | Auktionen: {len(daten['auktionen'])} "
           f"| neu {s['neu']}, aktualisiert {s['aktualisiert']}, beendet gelöscht {s['beendet_geloescht']}, "
           f"ausgeschlossen {s['ausgeschlossen']} | Ampel {farben}")
-    print(f"Hochrechnung bei 35 Scans/Tag: ca. {daten['abrufe_scan'] * 35} Abrufe "
+    print(f"Hochrechnung bei 36 Scans/Tag: ca. {daten['abrufe_scan'] * 36} Abrufe "
           f"(Limit {regeln['suche'].get('abrufe_tageslimit', 5000)})")
     # Nur Zahlen ins Protokoll – Actions-Logs sind bei öffentlichen Repos lesbar.
     for kat_id, arten in daten["kategorien"].items():

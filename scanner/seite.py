@@ -21,7 +21,7 @@ PLATZHALTER = "{{VERSION}}"
 FELDER = ("id", "titel", "url", "bild", "gebot", "gebote", "ende", "plz", "ort", "versand",
           "kategorie", "versand_moeglich", "abholung_moeglich", "nur_abholung",
           "geraet", "geraet_id", "variante", "variante_unklar", "sicherheit", "bastler", "schaden_unklar",
-          "ampel", "kalkulation", "verlauf", "erstmals_gesehen", "aktualisiert", "im_letzten_scan")
+          "ampel", "kalkulation", "verlauf", "erstmals_gesehen", "aktualisiert", "im_letzten_scan", "gemeldet")
 KALK_FELDER = ("vk", "reparatur", "versand", "max_gebot", "gewinn_bei_max", "modus")
 KOPF = ("app_version", "regeln_version", "stand", "modus", "abrufe_scan", "statistik")
 

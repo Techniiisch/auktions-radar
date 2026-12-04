@@ -2,6 +2,13 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.7.0] – 2026-12-04
+### Zeitplan + Push (Schritt 5)
+- Scan läuft automatisch alle 30 min von 6–23 Uhr (Berlin), ca. 36 Scans ≈ 1.260 Abrufe/Tag
+- Push über ntfy für grüne Auktionen weniger als 2 h vor Ende, jede Auktion nur einmal, höchstens 10 je Scan. Tippen öffnet die eBay-Auktion
+- Topic nur als GitHub Secret `NTFY_TOPIC`. Ohne Secret ist der Push aus
+- Push rechnet mit den Standardwerten aus `regeln.json`, nicht mit den App-Einstellungen am iPhone
+
 ## [0.6.0] – 2026-12-04
 ### Performance
 - Daten aufgeteilt: `auktionen.json` (nur mit Richtpreis, lädt sofort) und `ohne_preis.json` (lädt erst beim Antippen von „Ohne Preis“). Kompakt gespeichert, nur benötigte Felder. Hochrechnung bei 3.800 Auktionen: Startdatei ca. 3 MB → ca. 90–150 KB

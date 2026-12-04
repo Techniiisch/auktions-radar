@@ -171,8 +171,6 @@ class Scan(unittest.TestCase):
         self.assertEqual(a["erstmals_gesehen"], iso(self.jetzt))
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class Seite(unittest.TestCase):
@@ -232,3 +230,63 @@ class Seite(unittest.TestCase):
         haupt, neben = self.seite.teile_daten(viele)
         groesse = len(json.dumps(haupt, ensure_ascii=False, separators=(",", ":")))
         self.assertLess(groesse, 300_000, groesse)
+
+
+class Push(unittest.TestCase):
+    JETZT = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
+
+    def auktion(self, aid, ampel="gruen", in_min=60, **extra):
+        a = {"id": aid, "titel": f"Apple iPhone 13 {aid}", "url": f"https://www.ebay.de/itm/{aid}",
+             "gebot": 100.0, "gebote": 3, "versand": 5.0, "ampel": ampel,
+             "ende": iso(self.JETZT + timedelta(minutes=in_min)), "im_letzten_scan": True,
+             "kalkulation": {"vk": 300, "max_gebot": 200, "gewinn_bei_max": 40}}
+        a.update(extra)
+        return a
+
+    def test_faellig_nur_gruen_kurz_vor_ende_ungemeldet(self):
+        from push import faellige
+        auk = [self.auktion("1"), self.auktion("2", ampel="gelb"), self.auktion("3", in_min=150),
+               self.auktion("4", gemeldet=True), self.auktion("5", in_min=-5),
+               self.auktion("6", im_letzten_scan=False), self.auktion("7", in_min=110)]
+        self.assertEqual([a["id"] for a in faellige(auk, self.JETZT)], ["1", "7"])
+
+    def test_melden_markiert_und_begrenzt(self):
+        from push import melde
+        gesendet_an = []
+
+        def sender(server, d):
+            gesendet_an.append(d)
+            return True
+        daten = {"auktionen": [self.auktion(str(i), in_min=10 + i) for i in range(12)]}
+        regeln = {"push": {"max_je_scan": 10}}
+        self.assertEqual(melde(daten, regeln, "topic-x", self.JETZT, sender), (10, 0, 2))
+        self.assertEqual(sum(1 for a in daten["auktionen"] if a.get("gemeldet")), 10)
+        d = gesendet_an[0]
+        self.assertEqual((d["topic"], d["click"]), ("topic-x", "https://www.ebay.de/itm/0"))
+        self.assertIn("Max-Gebot 200 €", d["message"])
+        self.assertIn("13:10 Uhr", d["message"])  # Berlin-Zeit
+        # zweiter Lauf: nur die zwei zurückgestellten
+        self.assertEqual(melde(daten, regeln, "topic-x", self.JETZT, sender), (2, 0, 0))
+
+    def test_fehler_bleibt_ungemeldet_und_ohne_topic_aus(self):
+        from push import melde
+        daten = {"auktionen": [self.auktion("1")]}
+        self.assertEqual(melde(daten, {}, "t", self.JETZT, lambda s, d: 1 / 0), (0, 1, 0))
+        self.assertFalse(daten["auktionen"][0].get("gemeldet"))
+        self.assertEqual(melde(daten, {}, "", self.JETZT, lambda s, d: True), (0, 0, 0))
+
+    def test_gemeldet_ueberlebt_scan_und_veroeffentlichung(self):
+        import seite
+        jetzt = datetime.now(timezone.utc).replace(microsecond=0)
+        d1 = fuehre_scan(MockApi(MOCK, jetzt, REGELN), REGELN, None, jetzt)
+        bewertet = next(a for a in d1["auktionen"] if a.get("kalkulation"))
+        bewertet["gemeldet"] = True
+        haupt, neben = seite.teile_daten(d1)
+        d2 = fuehre_scan(MockApi(MOCK, jetzt, REGELN), REGELN,
+                         {"auktionen": haupt["auktionen"] + neben["auktionen"]}, jetzt)
+        a2 = next(a for a in d2["auktionen"] if a["id"] == bewertet["id"])
+        self.assertTrue(a2.get("gemeldet"))
+
+
+if __name__ == "__main__":
+    unittest.main()
