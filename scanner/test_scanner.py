@@ -109,7 +109,7 @@ class Scan(unittest.TestCase):
 
     def scan(self, alt=None, jetzt=None):
         jetzt = jetzt or self.jetzt
-        return fuehre_scan(MockApi(MOCK, jetzt), REGELN, alt, jetzt)
+        return fuehre_scan(MockApi(MOCK, jetzt, REGELN), REGELN, alt, jetzt)
 
     def test_erster_scan(self):
         d = self.scan()
@@ -134,7 +134,7 @@ class Scan(unittest.TestCase):
         # 2 h später: Auktionen mit Ende +1h / +1.5h sind beendet
         spaeter = self.jetzt + timedelta(hours=2)
         alt = json.loads(json.dumps(d1))
-        d2 = fuehre_scan(MockApi(MOCK, self.jetzt), REGELN, alt, spaeter)
+        d2 = fuehre_scan(MockApi(MOCK, self.jetzt, REGELN), REGELN, alt, spaeter)
         ids = {a["id"] for a in d2["auktionen"]}
         self.assertNotIn("v1|3002|0", ids)
         self.assertNotIn("v1|1001|0", ids)
@@ -147,12 +147,12 @@ class Scan(unittest.TestCase):
         with open(leer, "w", encoding="utf-8") as f:
             json.dump({}, f)
         try:
-            d2 = fuehre_scan(MockApi(leer, self.jetzt), REGELN, d1, self.jetzt + timedelta(hours=1))
+            d2 = fuehre_scan(MockApi(leer, self.jetzt, REGELN), REGELN, d1, self.jetzt + timedelta(hours=1))
             a = {x["id"]: x for x in d2["auktionen"]}
             self.assertFalse(a["v1|2001|0"]["im_letzten_scan"])   # Ende +5h, noch behalten
             self.assertNotIn("v1|3002|0", a)                       # Ende +1h -> beendet
             self.assertEqual(d2["statistik"]["beendet_geloescht"], 1)
-            d3 = fuehre_scan(MockApi(leer, self.jetzt), REGELN, d2, self.jetzt + timedelta(hours=7, minutes=1))
+            d3 = fuehre_scan(MockApi(leer, self.jetzt, REGELN), REGELN, d2, self.jetzt + timedelta(hours=7, minutes=1))
             self.assertEqual(d3["auktionen"], [])  # > 6 h nicht aktualisiert -> gelöscht
         finally:
             os.remove(leer)

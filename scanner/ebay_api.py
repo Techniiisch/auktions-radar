@@ -84,9 +84,12 @@ class MockApi:
     itemEndDate darf relativ angegeben werden: "+5h", "-1h" (ab jetzt).
     """
 
-    def __init__(self, pfad, jetzt=None):
+    def __init__(self, pfad, jetzt=None, regeln=None):
         with open(pfad, encoding="utf-8") as f:
             self._daten = json.load(f)
+        # Testdaten sind nach Kategorie-Kürzel sortiert; eBay-IDs darauf abbilden.
+        self._kuerzel = {str(k.get("ebay_kategorie_id")): k["id"]
+                         for k in (regeln or {}).get("kategorien", []) if k.get("ebay_kategorie_id")}
         self._jetzt = jetzt or datetime.now(timezone.utc)
         self.abrufe = 0
 
@@ -99,7 +102,8 @@ class MockApi:
     def suche(self, params):
         self.abrufe += 1
         art = "abholung" if "pickupPostalCode" in params.get("filter", "") else "versand"
-        items = self._daten.get(params["category_ids"], {}).get(art, [])
+        kat = self._kuerzel.get(params["category_ids"], params["category_ids"])
+        items = self._daten.get(kat, {}).get(art, [])
         offset, limit = int(params.get("offset", 0)), int(params.get("limit", 200))
         seite = [dict(i, itemEndDate=self._zeit(i.get("itemEndDate"))) for i in items[offset:offset + limit]]
         return {"total": len(items), "offset": offset, "limit": limit, "itemSummaries": seite}

@@ -218,7 +218,7 @@ def main(argv=None):
     regeln = lade_json(args.regeln)
     jetzt = datetime.now(timezone.utc).replace(microsecond=0)
     if args.mock:
-        api = MockApi(args.mock, jetzt)
+        api = MockApi(args.mock, jetzt, regeln)
     else:
         api = EbayApi(os.environ.get("EBAY_CLIENT_ID"), os.environ.get("EBAY_CLIENT_SECRET"),
                       regeln["suche"].get("marktplatz", "EBAY_DE"))

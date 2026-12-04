@@ -2,6 +2,14 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.4.0] – 2026-12-04
+### Neu
+- Erster echter Testlauf erfolgreich (Lauf #5): 3.800 Auktionen < 48 h, 34 Abrufe je Scan (ca. 1.190/Tag)
+- eBay-Kategorie-IDs in `regeln.json` eingetragen (Kategoriebaum EBAY_DE 77)
+### Geändert
+- Seitenlimit je Suche 5 → 8 (Kopfhörer/Lautsprecher/iPhone liegen nahe 1.000 Treffern)
+- Testdaten-Mock bildet eBay-IDs auf Kategorie-Kürzel ab
+
 ## [0.3.1] – 2026-12-04
 ### Behoben
 - Schlüssel werden von Leerzeichen/Zeilenumbrüchen befreit

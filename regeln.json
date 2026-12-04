@@ -9,23 +9,23 @@
     "max_restzeit_std": 48,
     "versand": true,
     "abholung": { "ort": "Pulsnitz", "plz": "01896", "radius_km": 100, "eigene_suche": true },
-    "max_seiten_je_suche": 5,
+    "max_seiten_je_suche": 8,
     "abrufe_tageslimit": 5000,
     "_modus": "Suche über eBay-Kategorien (nicht über Suchbegriffe). Jede Auktion wird per titel_muster einem Gerät zugeordnet. Kein Treffer -> 'kein Richtpreis' (grau, kein Max-Gebot)."
   },
 
   "kategorien": [
-    { "id": "iphone",        "name": "Handys & Smartphones", "ebay_kategorie_id": null, "marke": "Apple" },
-    { "id": "ipad",          "name": "Tablets",               "ebay_kategorie_id": null, "marke": "Apple" },
-    { "id": "macbook",       "name": "Notebooks",             "ebay_kategorie_id": null, "marke": "Apple" },
-    { "id": "mac-desktop",   "name": "Desktop-PCs / Mac",     "ebay_kategorie_id": null, "marke": "Apple" },
-    { "id": "smartwatch",    "name": "Smartwatches",          "ebay_kategorie_id": null, "marke": "Apple" },
-    { "id": "kopfhoerer",    "name": "Kopfhörer",             "ebay_kategorie_id": null, "marke": null },
-    { "id": "lautsprecher",  "name": "Lautsprecher / HomePod","ebay_kategorie_id": null, "marke": null },
-    { "id": "verstaerker",   "name": "HiFi-Verstärker & Receiver", "ebay_kategorie_id": null, "marke": null },
-    { "id": "plattenspieler","name": "Plattenspieler",        "ebay_kategorie_id": null, "marke": null }
+    { "id": "iphone",        "name": "Handys & Smartphones", "ebay_kategorie_id": "9355", "marke": "Apple" },
+    { "id": "ipad",          "name": "Tablets",               "ebay_kategorie_id": "171485", "marke": "Apple" },
+    { "id": "macbook",       "name": "Notebooks",             "ebay_kategorie_id": "111422", "marke": "Apple" },
+    { "id": "mac-desktop",   "name": "Desktop-PCs / Mac",     "ebay_kategorie_id": "111418", "marke": "Apple" },
+    { "id": "smartwatch",    "name": "Smartwatches",          "ebay_kategorie_id": "178893", "marke": "Apple" },
+    { "id": "kopfhoerer",    "name": "Kopfhörer",             "ebay_kategorie_id": "112529", "marke": null },
+    { "id": "lautsprecher",  "name": "Lautsprecher / HomePod","ebay_kategorie_id": "14990", "marke": null },
+    { "id": "verstaerker",   "name": "HiFi-Verstärker & Receiver", "ebay_kategorie_id": "14981", "marke": null },
+    { "id": "plattenspieler","name": "Plattenspieler",        "ebay_kategorie_id": "48647", "marke": null }
   ],
-  "_kategorien_hinweis": "ebay_kategorie_id wird in Schritt 2/3 über die eBay-Taxonomy-API ermittelt und eingetragen.",
+  "_kategorien_hinweis": "IDs aus Testlauf #5 (2026-12-04, Kategoriebaum EBAY_DE 77).",
 
   "kalkulation": {
     "modus_standard": "privat",
