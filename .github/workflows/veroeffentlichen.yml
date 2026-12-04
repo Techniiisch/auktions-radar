@@ -1,0 +1,68 @@
+name: Scan + Veröffentlichen
+
+# Läuft per Knopfdruck und automatisch nach jedem Push, der App, Scanner oder Regeln ändert
+# (so sind Änderungen nach 1–2 Minuten auf dem iPhone). Zeitplan kommt in Schritt 5.
+# Scan-Daten werden nie committet, sondern nur als Pages-Artefakt veröffentlicht.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "scanner/**"
+      - "regeln.json"
+      - "VERSION"
+      - ".github/workflows/veroeffentlichen.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s scanner
+
+      - name: Letzten Stand holen (für Gebotsverlauf)
+        run: |
+          mkdir -p daten
+          basis="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/daten"
+          curl -fsSL "$basis/auktionen.json"  -o daten/alt_bewertet.json   || echo "Noch kein veröffentlichter Stand."
+          curl -fsSL "$basis/ohne_preis.json" -o daten/alt_ohne_preis.json || true
+
+      - name: Scan
+        env:
+          EBAY_CLIENT_ID: ${{ secrets.EBAY_CLIENT_ID }}
+          EBAY_CLIENT_SECRET: ${{ secrets.EBAY_CLIENT_SECRET }}
+        run: python scanner/scan.py --alt daten/alt_bewertet.json daten/alt_ohne_preis.json
+
+      - name: Seite bauen
+        run: python scanner/seite.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -2,6 +2,42 @@
 
 Versionsschema MAJOR.MINOR.PATCH. 0.x = ungetestet.
 
+## [0.6.0] – 2026-12-04
+### Performance
+- Daten aufgeteilt: `auktionen.json` (nur mit Richtpreis, lädt sofort) und `ohne_preis.json` (lädt erst beim Antippen von „Ohne Preis“). Kompakt gespeichert, nur benötigte Felder. Hochrechnung bei 3.800 Auktionen: Startdatei ca. 3 MB → ca. 90–150 KB
+- Gebotsverlauf nur noch für Auktionen mit Richtpreis
+- Vorschaubilder in kleiner eBay-Größe (s-l140)
+- Restzeit wird jede Minute direkt aktualisiert, die Liste wird nicht mehr neu gezeichnet (kein Springen beim Scrollen)
+### Updates
+- Workflow „Scan + Veröffentlichen“ startet auch bei jedem Push auf App/Scanner/Regeln → Änderungen nach 1–2 Minuten online
+- App erkennt neue Versionen und lädt sich automatisch neu; Seite wird zuerst aus dem Netz geladen (offline aus dem Cache)
+- Nächster Scan liest den letzten Stand aus beiden veröffentlichten Dateien (`scan.py --alt`)
+
+## [0.5.3] – 2026-12-04
+### Geändert
+- Jede Karte hat einen deutlichen Knopf „Zur Auktion ↗“; auch der Titel ist ein Link
+- Fehlt die eBay-URL, wird der Link aus der Artikelnummer gebaut (App und Scanner)
+
+## [0.5.2] – 2026-12-04
+### Geändert
+- Karte zeigt „Gewinn bei Max“ (Gewinn, wenn du zum empfohlenen Max-Gebot gewinnst) statt „Gewinn jetzt“
+- Sortierung „Höchster Gewinn“ entfernt (bezog sich auf den Gewinn beim aktuellen Gebot)
+- Scanner liefert zusätzlich `gewinn_bei_max`
+
+## [0.5.1] – 2026-12-04
+### Behoben
+- Einstellungen: Enter in einem Feld setzte alles auf Standard zurück (erster Knopf war „Standard“). Enter speichert jetzt; „Standard“ füllt nur die Felder, „Abbrechen“ neu.
+- Zahlenfelder akzeptieren deutsches Komma („3,5“); ungültige oder leere Eingaben werden angezeigt statt als 0 gespeichert
+- „Mehr anzeigen (-58 weitere)“ war sichtbar, obwohl ausgeblendet
+- Suche zeichnet erst nach kurzer Tipp-Pause neu (flüssiger bei vielen Auktionen)
+
+## [0.5.0] – 2026-12-04
+### Neu
+- iPhone-App (PWA) in `app/`: Ansichten „Versand DE“ und „Abholung ≤ 100 km“, Ampel-Filter mit Zählern, Suche, Sortierung (Endzeit, Gewinn, Luft bis Max), Restzeit, Gerät/Variante, Bastler- und „Variante unklar“-Hinweise, Link zu eBay
+- Einstellungen lokal am Gerät (Steuer-Modus, Mindestgewinn, Risiko, Bastler-Risiko, Verpackung); Max-Gebot wird in der App neu berechnet, bei Abholung ohne Versand
+- „Zuletzt aktualisiert“ mit Warnung ab 6 h, Version im Footer, Offline-Hülle per Service Worker, Icons
+- `scanner/seite.py` baut die Seite; Workflow „Scan + Veröffentlichen“ (manuell) für GitHub Pages, holt vorher den letzten Stand für den Gebotsverlauf
+
 ## [0.4.0] – 2026-12-04
 ### Neu
 - Erster echter Testlauf erfolgreich (Lauf #5): 3.800 Auktionen < 48 h, 34 Abrufe je Scan (ca. 1.190/Tag)

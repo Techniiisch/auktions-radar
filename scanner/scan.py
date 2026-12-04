@@ -58,6 +58,13 @@ def such_params(kat, regeln, bis, abholung, offset, limit=200):
     return params
 
 
+def item_link(item_id):
+    """'v1|123456789|0' -> https://www.ebay.de/itm/123456789"""
+    teile = str(item_id).split("|")
+    nummer = teile[1] if len(teile) > 1 else teile[0]
+    return f"https://www.ebay.de/itm/{nummer}" if nummer.isdigit() else None
+
+
 def normalisiere(roh):
     """Nur die Felder, die wir brauchen. Verkäuferdaten werden bewusst verworfen."""
     preis = roh.get("currentBidPrice") or roh.get("price") or {}
@@ -70,7 +77,7 @@ def normalisiere(roh):
     return {
         "id": roh["itemId"],
         "titel": roh.get("title", ""),
-        "url": roh.get("itemWebUrl"),
+        "url": roh.get("itemWebUrl") or item_link(roh["itemId"]),
         "bild": (roh.get("image") or {}).get("imageUrl"),
         "gebot": float(preis.get("value", 0) or 0),
         "gebote": int(roh.get("bidCount", 0) or 0),
@@ -159,7 +166,8 @@ def fuehre_scan(api, regeln, alt, jetzt):
         verlauf = list(vorher.get("verlauf", [])) if vorher else []
         if not verlauf or verlauf[-1]["gebot"] != a["gebot"] or verlauf[-1]["gebote"] != a["gebote"]:
             verlauf.append({"zeit": jetzt_iso, "gebot": a["gebot"], "gebote": a["gebote"]})
-        bewertet["verlauf"] = verlauf[-VERLAUF_MAX:]
+        # Gebotsverlauf nur für bewertete Auktionen (spart Platz bei ~95 % ohne Richtpreis)
+        bewertet["verlauf"] = verlauf[-VERLAUF_MAX:] if bewertet.get("kalkulation") else []
         bewertet["erstmals_gesehen"] = vorher.get("erstmals_gesehen", jetzt_iso) if vorher else jetzt_iso
         bewertet["aktualisiert"] = jetzt_iso
         bewertet["im_letzten_scan"] = True
@@ -199,6 +207,20 @@ def lade_json(pfad, standard=None):
         return standard
 
 
+def lade_alt(pfade):
+    """Fasst einen oder mehrere frühere Stände zusammen (nur die Auktionen zählen)."""
+    auktionen = {}
+    for pfad in pfade:
+        try:
+            d = lade_json(pfad, {}) or {}
+        except ValueError:
+            continue  # kaputte/leere Datei -> ignorieren
+        for a in d.get("auktionen", []):
+            if a.get("id"):
+                auktionen[a["id"]] = a
+    return {"auktionen": list(auktionen.values())}
+
+
 def schreibe_json(pfad, daten):
     os.makedirs(os.path.dirname(pfad), exist_ok=True)
     tmp = pfad + ".tmp"
@@ -211,6 +233,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description="Auktions-Radar Scanner")
     p.add_argument("--regeln", default=os.path.join(WURZEL, "regeln.json"))
     p.add_argument("--ausgabe", default=os.path.join(WURZEL, "daten", "auktionen.json"))
+    p.add_argument("--alt", nargs="*",
+                   help="Vorheriger Stand (eine oder mehrere Dateien, z. B. veröffentlichte Teildateien)")
     p.add_argument("--mock", nargs="?", const=os.path.join(HIER, "testdaten", "mock_suche.json"),
                    help="Testdaten statt eBay verwenden")
     args = p.parse_args(argv)
@@ -224,7 +248,7 @@ def main(argv=None):
                       regeln["suche"].get("marktplatz", "EBAY_DE"))
 
     try:
-        daten = fuehre_scan(api, regeln, lade_json(args.ausgabe, {}), jetzt)
+        daten = fuehre_scan(api, regeln, lade_alt(args.alt or [args.ausgabe]), jetzt)
     except ApiFehler as e:
         print(f"Fehler: {e}", file=sys.stderr)
         return 1

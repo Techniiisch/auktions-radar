@@ -136,14 +136,17 @@ def kalkuliere(vk, versand, gebot, regeln, modus, bastler=False, reparatur=0.0):
 
     einkauf = gebot + versand
     gewinn = erloes - einkauf - ust(einkauf)
+    max_gebot = max(0, math.floor(max_einkauf - versand))
+    ek_max = max_gebot + versand
     return {
         "vk": round(vk, 2),
         "gebuehr": round(gebuehr, 2),
         "risiko": round(risiko, 2),
         "reparatur": round(reparatur, 2),
         "erloes": round(erloes, 2),
-        "max_gebot": max(0, math.floor(max_einkauf - versand)),
+        "max_gebot": max_gebot,
         "gewinn_bei_gebot": round(gewinn, 2),
+        "gewinn_bei_max": round(erloes - ek_max - ust(ek_max), 2),
     }
 
 

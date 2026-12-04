@@ -18,3 +18,6 @@ CLAUDE.md
 # Scan-Ergebnisse nie committen (eBay-Lizenz: keine dauerhafte Speicherung; Veröffentlichung später über Pages-Artefakt)
 daten/*.json
 daten/*.tmp
+
+# Gebaute Seite
+_site/

@@ -18,6 +18,11 @@ python3 -m unittest discover -s scanner          # Tests
 ```
 Ergebnis: `daten/auktionen.json` (wird nicht committet).
 
+App lokal ansehen:
+```bash
+python3 scanner/seite.py && python3 -m http.server 8765 --directory _site
+```
+
 ## Schlüssel
 eBay-Schlüssel liegen nur als GitHub Secrets vor (`EBAY_CLIENT_ID`, `EBAY_CLIENT_SECRET`), nie im Code.
 

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Auktionen">
+<title>Auktions-Radar</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v={{VERSION}}">
+</head>
+<body>
+<header class="kopf">
+  <div class="kopf-zeile">
+    <h1>Auktions-Radar</h1>
+    <button id="neu-laden" class="icon-knopf" aria-label="Aktualisieren">↻</button>
+    <button id="einstellungen-auf" class="icon-knopf" aria-label="Einstellungen">⚙︎</button>
+  </div>
+  <nav class="ansicht" role="tablist">
+    <button role="tab" data-ansicht="versand" aria-selected="true">Versand DE</button>
+    <button role="tab" data-ansicht="abholung" aria-selected="false">Abholung ≤ 100 km</button>
+  </nav>
+  <div class="filter">
+    <button class="chip an" data-ampel="gruen"><span class="punkt gruen"></span>Grün <b></b></button>
+    <button class="chip an" data-ampel="gelb"><span class="punkt gelb"></span>Gelb <b></b></button>
+    <button class="chip" data-ampel="rot"><span class="punkt rot"></span>Rot <b></b></button>
+    <button class="chip" data-ampel="grau"><span class="punkt grau"></span>Ohne Preis <b></b></button>
+  </div>
+  <div class="filter zweite">
+    <input id="suche" type="search" placeholder="Suchen …" autocomplete="off">
+    <select id="sortierung" aria-label="Sortierung">
+      <option value="ende">Endet zuerst</option>
+      <option value="luft">Meiste Luft bis Max</option>
+    </select>
+  </div>
+</header>
+
+<main id="liste" aria-live="polite"></main>
+<button id="mehr" class="mehr" hidden>Mehr anzeigen</button>
+
+<footer class="fuss">
+  <div id="stand">Lade Daten …</div>
+  <div>Auktions-Radar v{{VERSION}} · Preise sind eigene Schätzungen · Angebotsdaten von eBay</div>
+</footer>
+
+<dialog id="einstellungen">
+  <form method="dialog" class="blatt">
+    <h2>Einstellungen</h2>
+    <p class="hinweis">Nur auf diesem Gerät gespeichert.</p>
+    <label>Steuer-Modus
+      <select name="modus">
+        <option value="privat">Privat (7 % Gebühr)</option>
+        <option value="kleinunternehmer">Kleinunternehmer (5 %)</option>
+        <option value="regel_25a">Regelbesteuerung §25a (5 %)</option>
+      </select>
+    </label>
+    <label>Mindestgewinn (€)<input name="mindestgewinn_eur" type="text" inputmode="decimal" data-zahl autocomplete="off"></label>
+    <label>Risiko (%)<input name="risiko_prozent" type="text" inputmode="decimal" data-zahl autocomplete="off"></label>
+    <label>Risiko Bastlerware (%)<input name="bastler_risiko_prozent" type="text" inputmode="decimal" data-zahl autocomplete="off"></label>
+    <label>Verpackung (€)<input name="verpackung_eur" type="text" inputmode="decimal" data-zahl autocomplete="off"></label>
+    <p id="eingabe-fehler" class="fehler" hidden></p>
+    <div class="knoepfe">
+      <!-- Speichern zuerst: Enter in einem Feld löst den ersten Submit-Knopf aus -->
+      <button value="speichern" type="submit">Speichern</button>
+      <button id="standard" type="button" class="zweitrangig">Standard</button>
+      <button id="abbrechen" type="button" class="zweitrangig">Abbrechen</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js?v={{VERSION}}"></script>
+</body>
+</html>

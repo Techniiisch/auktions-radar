@@ -70,6 +70,12 @@ class Kalkulation(unittest.TestCase):
         self.assertEqual(k["max_gebot"], 477)          # 524.65 - 40 - 7
         self.assertAlmostEqual(k["gewinn_bei_gebot"], 217.65)
 
+    def test_gewinn_bei_max_entspricht_mindestgewinn(self):
+        for modus in ("privat", "kleinunternehmer", "regel_25a"):
+            k = aw.kalkuliere(600, 7, 0, REGELN, modus)
+            self.assertGreaterEqual(k["gewinn_bei_max"], 40, modus)
+            self.assertLess(k["gewinn_bei_max"], 42, modus)
+
     def test_kleinunternehmer_guenstigere_gebuehr(self):
         self.assertGreater(aw.kalkuliere(600, 7, 0, REGELN, "kleinunternehmer")["max_gebot"],
                            aw.kalkuliere(600, 7, 0, REGELN, "privat")["max_gebot"])
@@ -167,3 +173,62 @@ class Scan(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Seite(unittest.TestCase):
+    """Aufteilen/Verschlanken der veröffentlichten Daten (scanner/seite.py)."""
+
+    def setUp(self):
+        import seite
+        self.seite = seite
+        self.jetzt = datetime(2026, 12, 3, 10, 0, tzinfo=timezone.utc)
+        self.voll = fuehre_scan(MockApi(MOCK, self.jetzt, REGELN), REGELN, None, self.jetzt)
+
+    def test_aufteilung(self):
+        haupt, neben = self.seite.teile_daten(self.voll)
+        self.assertTrue(all("kalkulation" in a for a in haupt["auktionen"]))
+        self.assertTrue(all("kalkulation" not in a for a in neben["auktionen"]))
+        self.assertEqual(len(haupt["auktionen"]) + len(neben["auktionen"]), len(self.voll["auktionen"]))
+        self.assertEqual(haupt["ohne_preis"]["versand"], 2)   # HomePod, iPhone 13 mini
+        self.assertIn("stand", haupt)
+        self.assertNotIn("protokoll", haupt)                   # interne Infos bleiben draußen
+
+    def test_null_werte_bleiben(self):
+        a = self.seite.schlank({"id": "x", "gebot": 0.0, "gebote": 0, "versand": 0.0, "bastler": False,
+                                "variante": {}, "im_letzten_scan": True})
+        self.assertEqual(a, {"id": "x", "gebot": 0.0, "gebote": 0, "versand": 0.0})
+
+    def test_verlauf_nur_fuer_bewertete(self):
+        grau = [a for a in self.voll["auktionen"] if not a.get("kalkulation")]
+        self.assertTrue(grau and all(a["verlauf"] == [] for a in grau))
+
+    def test_naechster_scan_aus_veroeffentlichten_dateien(self):
+        import tempfile
+        from scan import lade_alt
+        haupt, neben = self.seite.teile_daten(self.voll)
+        with tempfile.TemporaryDirectory() as d:
+            p1, p2 = os.path.join(d, "a.json"), os.path.join(d, "b.json")
+            self.seite.schreibe_kompakt(p1, haupt)
+            self.seite.schreibe_kompakt(p2, neben)
+            with open(os.path.join(d, "kaputt.json"), "w") as f:
+                f.write("<html>404</html>")
+            alt = lade_alt([p1, p2, os.path.join(d, "kaputt.json"), os.path.join(d, "fehlt.json")])
+        self.assertEqual(len(alt["auktionen"]), len(self.voll["auktionen"]))
+        spaeter = self.jetzt + timedelta(minutes=30)
+        d2 = fuehre_scan(MockApi(MOCK, self.jetzt, REGELN), REGELN, alt, spaeter)
+        a = next(x for x in d2["auktionen"] if x["id"] == "v1|2001|0")
+        self.assertEqual(a["erstmals_gesehen"], iso(self.jetzt))
+        self.assertEqual(d2["statistik"]["neu"], 0)
+
+    def test_groesse_bei_3800_auktionen(self):
+        """Hochrechnung: Startdatei fürs iPhone soll klein bleiben."""
+        vorlage = self.voll["auktionen"]
+        viele = {"stand": self.voll["stand"], "auktionen": []}
+        for i in range(3800):
+            a = dict(vorlage[i % len(vorlage)], id=f"v1|{i}|0")
+            if i % 20:                                         # ~95 % ohne Richtpreis
+                a = dict(a, kalkulation=None, ampel="grau", verlauf=[])
+            viele["auktionen"].append(a)
+        haupt, neben = self.seite.teile_daten(viele)
+        groesse = len(json.dumps(haupt, ensure_ascii=False, separators=(",", ":")))
+        self.assertLess(groesse, 300_000, groesse)
